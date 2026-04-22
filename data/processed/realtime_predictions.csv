@@ -1,0 +1,4 @@
+customer_id,prediction_type,churn_probability,risk_level,model_version,prediction_timestamp
+unknown,realtime,0.01,low,v1,2026-04-22 11:40:13.693494
+7590-VHVEG,realtime,0.05,low,v1,2026-04-22 11:50:45.209432
+TEST_001,realtime,0.44,medium,v3,2026-04-22 13:34:11.122025

@@ -1,0 +1,7 @@
+{
+  "model_version": "v3",
+  "model_name": "customer_churn_random_forest",
+  "model_file": "churn_model_v3.pkl",
+  "trained_on": "2026-04-22",
+  "target_column": "churn_label"
+}

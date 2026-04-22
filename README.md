@@ -1,198 +1,176 @@
-# 📊 Telco Customer Churn Prediction
+# Real-Time Customer Churn Prediction System
 
-## 🔍 Overview
-This project builds an end-to-end machine learning solution to predict customer churn using the Telco Customer Churn dataset.
+## Overview
 
-The goal is to identify customers who are likely to leave (churn) so that businesses can take proactive retention actions.
+This project demonstrates an end-to-end Machine Learning system for customer churn prediction, combining batch and real-time inference pipelines.
 
----
+It simulates production-like behavior by integrating:
 
-## 🎯 Problem Statement
-Customer churn is a critical challenge for subscription-based businesses.
+- model training on historical data  
+- batch scoring for all customers  
+- real-time prediction via API  
+- event-driven prediction simulation  
 
-The objective of this project is to:
-- Analyze customer behavior
-- Identify key drivers of churn
-- Build a predictive model to detect high-risk customers early
+The system is designed to bridge the gap between machine learning models and real-world system design.
 
----
+## Key Features
 
-## 📁 Dataset
-- Source: Kaggle Telco Customer Churn Dataset  
-- Records: 7,043 customers  
-- Features: 21 attributes (demographics, services, billing, etc.)
+- End-to-end ML system (training → batch → real-time)  
+- Feature engineering and custom churn definition  
+- Batch scoring pipeline for full customer base  
+- Real-time prediction API using FastAPI  
+- Event-driven simulation for real-time use cases  
+- Consistent feature schema between training and inference  
+- Prediction storage for both batch and real-time flows  
 
----
+## 1. Problem Statement
 
-## 🔎 Key Insights (EDA)
+The goal of this system is to proactively identify customers who are at risk of churning using both historical behavior and real-time activity signals.
 
-From exploratory data analysis:
+By predicting churn risk early, the system enables business teams to take timely retention actions such as personalized offers, engagement campaigns, or customer support interventions.
 
-- 📉 **Month-to-month contracts** have the highest churn (~43%)
-- ⚡ **Fiber optic users** show higher churn (~42%)
-- 💳 **Electronic check payments** have the highest churn (~45%)
-- ⏳ **Low tenure customers (~18 months)** are more likely to churn
-- 💰 **Higher monthly charges (~74)** correlate with churn
+The system supports both batch and real-time predictions to ensure that churn risk is continuously monitored and updated based on the latest customer behavior.
 
-👉 High-risk profile:
-> Month-to-month + Fiber + Electronic check
+## 2. Churn Definition
 
----
+A customer is considered churned if:
 
-## 🛠️ Feature Engineering
+* they cancel their subscription, or
+* they remain inactive (no meaningful usage) for 30 consecutive days.
 
-- `AvgMonthlySpend = TotalCharges / tenure`
-- `IsLongTerm = tenure > 24`
+Activity is defined as any meaningful interaction such as login, session activity, or feature usage.
 
-These features capture customer value and loyalty patterns.
+The system predicts churn risk within the next 14 days to allow proactive intervention.
 
----
+## 3. Use Cases
 
-## 🤖 Model
+### Batch Prediction
 
-### Final Model:
-- **Logistic Regression**
-- `class_weight = balanced`
-- `C = 10`
-- `max_iter = 5000`
+Daily scoring of all active customers for dashboards, segmentation, and campaign planning.
 
-### Why Logistic Regression?
-- Strong performance on recall
-- Interpretable (feature importance)
-- More reliable than Random Forest for this dataset
+### Real-Time Prediction
 
----
+Event-driven scoring when important events occur (e.g., failed payment, usage drop, refund, complaint).
 
-## 📈 Model Performance
+### Business Value
 
-| Metric | Value |
-|------|------|
-| Recall | ~0.80 |
-| ROC-AUC | ~0.86 |
-| Threshold | 0.3 |
+Batch provides full visibility, while real-time enables immediate response.
 
-### 🎯 Why Recall?
-In churn prediction:
-> Missing a churner is more costly than a false alarm
+## 4. Inputs and Outputs
 
-So the model is optimized to **capture as many churners as possible**.
+### Inputs
 
----
+* Customer profile data
+* Usage/activity data
+* Transaction/payment data
+* Support/feedback data
+* Derived features
 
-## ⚖️ Model Comparison
+### Outputs
 
-| Model | Recall |
-|------|--------|
-| Logistic Regression | ~0.80 ✅ |
-| Random Forest | ~0.47 ❌ |
+* churn probability
+* risk level
+* prediction timestamp
+* model version
+* optional explanation signals
 
-👉 Logistic Regression significantly outperformed Random Forest in detecting churn.
+## 5. Business Actions
 
----
+* High risk → retention offers / alerts
+* Medium risk → campaign targeting
+* Low risk → monitoring
 
-## 🧠 Model Interpretation
+Batch supports planning; real-time enables immediate action.
 
-Top features influencing churn:
+## 6. System Architecture
 
-- InternetService_Fiber optic ↑
-- TotalCharges ↑
-- Streaming services ↑
-- Electronic payment methods ↑
+The system is designed with three main pipelines:
 
-👉 Positive coefficients increase churn probability  
-👉 Negative coefficients reduce churn risk  
+- **Training Pipeline** → builds and updates the churn model  
+- **Batch Pipeline** → scores all customers periodically  
+- **Real-Time Pipeline** → scores individual customers on events  
 
----
+Detailed architecture and flows are documented in:
 
-## 🚀 API Deployment
+- docs/phase1-system-thinking.md  
+- docs/phase2-high-level-architecture.md  
+- docs/phase3-batch-prediction-flow.md  
+- docs/phase4-real-time-flow.md  
+- docs/phase5-training-flow.md  
+- docs/phase6-implementation-plan.md  
 
-The model is deployed using **FastAPI**.
+## 7. Tech Stack
 
-### Run locally:
-``bash
+* Python, Pandas, Scikit-learn
+* FastAPI (real-time inference)
+* SQLite / PostgreSQL
+* Docker (optional)
+
+## 8. Project Structure
+
+```
+app/
+src/
+data/
+models/
+notebooks/
+docs/
+README.md
+```
+## 9. How to Run
+
+### Step 1 — Add raw dataset
+
+Download the Kaggle Telco Customer Churn dataset and place it in: data/raw/
+
+### Step 2 — Prepare training data
+python src/training/prepare_training_data.py
+
+### Step 3 — Train model
+python src/training/train_model.py
+This will generate:
+- `models/churn_model.pkl`
+- `models/model_columns.json`
+### Step 4 — Run batch scoring
+python src/batch/batch_score.py .This will generate: data/processed/batch_predictions.csv
+### Step 5 — Start real-time API 
 uvicorn app.main:app --reload
+Open Swagger UI:http://127.0.0.1:8000/docs
+### Step 6 — Simulate real-time event
 
----
+In a new terminal: python src/realtime/event_simulator.py
+This will:
+- send a request to the API  
+- generate prediction  
+- save result in: data/processed/realtime_predictions.csv
 
-## End Points 
-POST /predict
+## 10. Outputs
 
-## Example Input:
-{
-  "gender": "Female",
-  "SeniorCitizen": 0,
-  "Partner": "No",
-  "Dependents": "No",
-  "tenure": 5,
-  "PhoneService": "Yes",
-  "MultipleLines": "No",
-  "InternetService": "Fiber optic",
-  "OnlineSecurity": "No",
-  "OnlineBackup": "No",
-  "DeviceProtection": "No",
-  "TechSupport": "No",
-  "StreamingTV": "No",
-  "StreamingMovies": "No",
-  "Contract": "Month-to-month",
-  "PaperlessBilling": "Yes",
-  "PaymentMethod": "Electronic check",
-  "MonthlyCharges": 85.0,
-  "TotalCharges": 500.0
-}
+The system generates the following outputs: data/processed/training_data.csv
 
-## Example Output 
-{
-  "churn_probability": 0.86,
-  "prediction": "Churn"
-}
+### Processed Dataset
+Contains:
+- engineered features  
+- simulated activity fields  
+- churn label  
 
-## Project Structure 
+### Batch Predictions
 
-telco-churn-prediction/
-│
-├── app/
-│   └── main.py              # FastAPI application
-│
-├── data/
-│   └── Telco-Customer-Churn.csv
-│
-├── models/
-│   ├── churn_model.pkl
-│   └── model_columns.pkl
-│
-├── notebooks/
-│   └── Telco-Customer-Churn.ipynb
-│
-├── requirements.txt
-└── README.md
+data/processed/batch_predictions.csv
+Contains:
+- customer_id  
+- churn_probability  
+- risk_level  
+- prediction_timestamp  
+- model_version  
 
-## Business Value
+### Real-Time Predictions
 
-This model enables businesses to:
-
-Identify high-risk customers early
-Design targeted retention campaigns
-Reduce churn and increase customer lifetime value
-
-## Key Learnings
-Importance of EDA for business insights
-Handling imbalanced datasets
-Trade-off between precision vs recall
-Using Pipeline to avoid data leakage
-Building production-ready ML APIs
-
-## Future Improvements
-Try advanced models (XGBoost, LightGBM)
-Add automated feature selection
-Deploy to cloud (AWS / Azure)
-Add real-time monitoring
-
-
-## Conclusion
-
-This project demonstrates how machine learning can go beyond prediction and act as a decision-support tool.
-By combining data analysis, model optimization, and deployment, the solution provides actionable insights for customer retention and business growth.
-
-
-
-
+data/processed/realtime_predictions.csv
+Contains:
+- customer_id  
+- churn_probability  
+- risk_level  
+- prediction_timestamp  
+- model_version  
+- prediction_type = realtime  
